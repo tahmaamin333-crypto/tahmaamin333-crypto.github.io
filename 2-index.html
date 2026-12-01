@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>واتساب - شمس النيل</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f1ea;color:#1d2a24;font-size:16px}
+header{background:#14532d;color:#fff;padding:10px 12px;position:sticky;top:0;z-index:5}
+.row{display:flex;gap:8px;align-items:center}
+select,input,textarea,button{font:inherit}
+select,input[type=text],textarea{width:100%;padding:10px;border:1px solid #c9c5b5;border-radius:10px;background:#fff;color:#111}
+textarea{min-height:150px;line-height:1.6}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #ddd}
+.tabs button{flex:1;padding:12px;border:0;background:none;font-weight:600;color:#555;border-bottom:3px solid transparent}
+.tabs button.on{color:#14532d;border-color:#14532d}
+main{padding:12px;max-width:560px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px #0002;margin-bottom:12px}
+.chip{display:inline-block;background:#e6f2ea;color:#14532d;border-radius:99px;padding:3px 10px;font-size:13px;margin-bottom:6px}
+.name{font-size:22px;font-weight:700;margin:2px 0 8px;line-height:1.4}
+.ph{font-size:26px;font-weight:700;direction:ltr;text-align:center;margin:12px 0;letter-spacing:1px}
+.ln{font-size:14px;color:#555;margin:3px 0;word-break:break-word}
+.big{display:block;width:100%;padding:18px;border:0;border-radius:14px;background:#25d366;color:#053b1a;font-size:20px;font-weight:700}
+.b2{flex:1;padding:14px;border:0;border-radius:12px;font-weight:700;background:#14532d;color:#fff}
+.b3{flex:1;padding:14px;border:0;border-radius:12px;font-weight:700;background:#e5e1d3;color:#333}
+.sm{padding:8px 12px;border:1px solid #c9c5b5;border-radius:10px;background:#fff}
+.bar{height:8px;background:#ffffff40;border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#86efac}
+.ex{display:flex;gap:8px;align-items:center;margin-top:8px}.ex span{direction:ltr;flex:1;text-align:center;font-weight:600}
+.ex button{padding:10px 14px;border:0;border-radius:10px;background:#25d366;font-weight:700}
+.muted{color:#777;font-size:14px}
+.li{display:flex;justify-content:space-between;gap:8px;padding:10px 4px;border-bottom:1px solid #eee}
+.li.cur{background:#e6f2ea}
+.st-done{color:#15803d}.st-skip{color:#b45309}
+h3{margin:4px 0 8px}
+.warn{background:#fff4d6;border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px}
+</style></head><body>
+<header>
+ <div class="row"><select id="prof"></select><button class="sm" id="addP">+ مستخدم</button></div>
+ <div id="cnt" style="margin-top:6px;font-size:14px"></div><div class="bar"><i id="pb" style="width:0"></i></div>
+</header>
+<div class="tabs"><button id="t1" class="on">التواصل</button><button id="t2">القائمة</button><button id="t3">الإعدادات</button></div>
+<main>
+<div id="warn"></div>
+<section id="v1"></section>
+<section id="v2" hidden></section>
+<section id="v3" hidden>
+ <div class="card"><h3>رسالتك</h3>
+  <div class="muted">اكتب [الاسم] وهيتبدل باسم العميل. بتتحفظ وتتطبق على كل أرقامك.</div>
+  <textarea id="msg"></textarea>
+  <div class="row" style="margin-top:8px"><button class="b2" id="saveMsg">حفظ الرسالة</button><button class="b3" id="defMsg">الرسالة الأصلية</button></div>
+ </div>
+ <div class="card"><h3>رفع شيت</h3>
+  <div class="muted">أي شيت إكسل (xlsx) أو CSV. الأداة تلقط أرقام الموبايل المصرية من أي عمود وأي خانة. الأرقام الأرضية بتتشال لوحدها. الأرقام المكررة مش بتتضاف.</div>
+  <input type="file" id="file" accept=".xlsx,.csv,.txt" multiple style="margin:10px 0;width:100%">
+  <div id="fres" class="muted"></div>
+  <button class="sm" id="tplb" style="margin-top:8px">تحميل نموذج شيت</button>
+ </div>
+ <div class="card"><h3>لصق أرقام</h3>
+  <textarea id="paste" style="min-height:90px" placeholder="الصق نص فيه أرقام، مثلا: أحمد 01012345678"></textarea>
+  <button class="b2" id="pasteb" style="width:100%;margin-top:8px">إضافة الأرقام</button>
+ </div>
+ <div class="card"><h3>المستخدم</h3>
+  <input type="text" id="pname"><div class="row" style="margin-top:8px"><button class="b2" id="ren">تغيير الاسم</button><button class="b3" id="delp">مسح المستخدم</button></div>
+  <div class="row" style="margin-top:8px"><button class="b3" id="clr">مسح كل الأرقام</button><button class="b3" id="rst">رجوع لأول عميل</button></div>
+ </div>
+</section>
+</main>
+<script>
+window.EMBED=/*EMBED*/null;
+const DEF_MSG="مساء الخير [الاسم]،\n(اكتب رسالتك هنا)\n\nعدّل هذه الرسالة من صفحة الإعدادات قبل ما تبدأ.";
+const $=s=>document.querySelector(s);
+/* ---------- storage ---------- */
+const KEY="sn_wa_v2";let canStore=true,mem=null;
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){canStore=false;return mem}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canStore=false;mem=S}}
+let S=load();
+/* ---------- phone detection ---------- */
+function ad(s){return s.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c))}
+const FULL=/^(?:0020|20|0)?1[0125]\d{8}$/;
+function phonesIn(cell){
+ const s=ad(String(cell==null?"":cell)).replace(/^(\d+)\.0+$/,"$1").replace(/[\u200e\u200f]/g,"");
+ const toks=[];const re=/(\d+)|([^\d]+)/g;let m;
+ // tokens: digit groups, with flag whether joined to previous by only space/-/./()
+ let prevEnd=-1,join=false;
+ while((m=re.exec(s))){if(m[1]){toks.push({d:m[1],j:join});join=false}else join=/^[\s\-.()]+$/.test(m[2])||/^\+$/.test(m[2])}
+ const out=[];let i=0;
+ while(i<toks.length){let hit=false,d=toks[i].d;
+  for(let k=0;k<4&&i+k<toks.length;k++){if(k>0){if(!toks[i+k].j)break;d+=toks[i+k].d}
+   if(FULL.test(d)){out.push("+20"+d.replace(/^(?:0020|20|0)?/,""));i+=k+1;hit=true;break}
+   if(d.length>14)break}
+  if(!hit)i++}
+ return [...new Set(out)]}
+function isPhoneish(cell){return /\d{7,}/.test(ad(String(cell)).replace(/[\s\-.()]/g,""))}
+/* ---------- sheet -> contacts ---------- */
+const H={name:/اسم|name|شركة|company|عميل|client|مصنع|منشأ|مزرعة|فندق/i,cat:/فئة|نوع|category|type|نشاط|قطاع/i,addr:/عنوان|منطقة|address|محافظة|city|مدينة|location/i,skip:/^(م|#|id|مسلسل)$|حالة|status|تاريخ|date/i};
+function rowsToContacts(rows){
+ rows=rows.filter(r=>r.some(c=>String(c||"").trim()));
+ if(!rows.length)return {contacts:[],landline:0,nophone:0};
+ let hdr=null,start=0;
+ const r0=rows[0];
+ if(!r0.some(c=>phonesIn(c).length)&&r0.filter(c=>String(c||"").trim()&&!/^\d+$/.test(String(c).trim())).length>=2){hdr=r0.map(c=>String(c||"").trim());start=1}
+ const col=k=>hdr?hdr.findIndex(h=>H[k].test(h)):-1;
+ const ni=col("name"),ci=col("cat"),ai=col("addr");
+ const skipc=hdr?hdr.map(h=>H.skip.test(h)):[];
+ const out=[];let landline=0,nophone=0;
+ for(let ri=start;ri<rows.length;ri++){
+  const r=rows[ri];const ph=[];const phCols=new Set();
+  r.forEach((c,i)=>{const p=phonesIn(c);if(p.length){ph.push(...p);phCols.add(i)}});
+  if(!ph.length){if(r.some(isPhoneish))landline++;else nophone++;continue}
+  const txt=(i)=>String(r[i]==null?"":r[i]).trim();
+  let name=ni>=0&&!phCols.has(ni)?txt(ni):"";
+  if(!name){const j=r.findIndex((c,i)=>!phCols.has(i)&&!skipc[i]&&/[A-Za-z\u0600-\u06FF]{2,}/.test(String(c||""))&&String(c).length<80);if(j>=0)name=txt(j)}
+  const cat=ci>=0?txt(ci):"",addr=ai>=0?txt(ai):"";
+  const lines=[];
+  if(addr)lines.push(["",addr]);
+  r.forEach((c,i)=>{const t=txt(i);if(!t||phCols.has(i)||i===ni||i===ci||i===ai||skipc[i]||lines.length>=4)return;if(/^\d+$/.test(t)&&t.length<7)return;lines.push([hdr&&hdr[i]?hdr[i]:"",t])});
+  out.push({name,cat,lines,phones:[...new Set(ph)],st:""});
+ }
+ return {contacts:out,landline,nophone};
+}
+/* ---------- xlsx reader (no libraries) ---------- */
+async function inflate(u8){const ds=new DecompressionStream("deflate-raw");const w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
+async function unzip(buf){
+ const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw new Error("zip");const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};const td=new TextDecoder();
+ for(let i=0;i<n;i++){const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  const name=td.decode(u.subarray(p+46,p+46+nl));const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true);const d=u.subarray(lo+30+ln+lx,lo+30+ln+lx+cs);
+  files[name]=async()=>td.decode(meth===0?d:await inflate(d));p+=46+nl+xl+cl}
+ return files}
+function colIdx(ref){const m=/^([A-Z]+)/.exec(ref)[1];let n=0;for(const c of m)n=n*26+c.charCodeAt(0)-64;return n-1}
+async function readXlsx(buf){
+ const f=await unzip(buf);const P=new DOMParser();const x=async n=>f[n]?P.parseFromString(await f[n](),"application/xml"):null;
+ const ss=[];const sd=await x("xl/sharedStrings.xml");
+ if(sd)for(const si of sd.getElementsByTagName("si"))ss.push([...si.getElementsByTagName("t")].map(t=>t.textContent).join(""));
+ const sheets=Object.keys(f).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)));
+ const all=[];
+ for(const sn of sheets){const d=await x(sn);const rows=[];
+  for(const r of d.getElementsByTagName("row")){const row=[];
+   for(const c of r.getElementsByTagName("c")){const i=colIdx(c.getAttribute("r")),t=c.getAttribute("t");let v="";
+    if(t==="inlineStr")v=[...c.getElementsByTagName("t")].map(a=>a.textContent).join("");
+    else{const ve=c.getElementsByTagName("v")[0];if(ve){v=ve.textContent;if(t==="s")v=ss[+v]||""}}
+    row[i]=v}
+   for(let i=0;i<row.length;i++)if(row[i]==null)row[i]="";rows.push(row)}
+  all.push(rows)}
+ return all}
+function parseCSV(t){const rows=[];let r=[],c="",q=false;t=t.replace(/^\uFEFF/,"");
+ for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch=='"')q=true;else if(ch==","||ch==";"||ch=="\t"){r.push(c);c=""}else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&t[i+1]=="\n")i++;r.push(c);rows.push(r);r=[];c=""}else c+=ch}
+ if(c||r.length){r.push(c);rows.push(r)}return rows}
+/* ---------- state ---------- */
+function newProf(name){return {name,msg:DEF_MSG,contacts:[],idx:0}}
+function init(){
+ if(!S||!S.profiles){S={cur:"p1",profiles:{}};const hasE=window.EMBED;
+  S.profiles.p1=newProf(hasE?"أمين":"أنا");
+  if(hasE){S.profiles.p1.contacts=rowsToContacts(window.EMBED).contacts}
+ }
+ save()}
+const P=()=>S.profiles[S.cur];
+function addContacts(res){const p=P();const have=new Set(p.contacts.flatMap(c=>c.phones));let added=0,dup=0;
+ for(const c of res.contacts){const ph=c.phones.filter(x=>!have.has(x));if(!ph.length){dup++;continue}c.phones=ph;ph.forEach(x=>have.add(x));p.contacts.push(c);added++}
+ firstPending();save();return {added,dup}}
+function firstPending(){const p=P();const i=p.contacts.findIndex(c=>!c.st);p.idx=i<0?p.contacts.length:i}
+/* ---------- whatsapp link ---------- */
+function waLink(num,name){let m=P().msg.replace(/\[الاسم\]/g,name||"").replace(/ ،/g,"،").replace(/  +/g," ").replace(/^ +/gm,"");
+ return "https://wa.me/"+num.replace("+","")+"?text="+encodeURIComponent(m).replace(/%20/g,"+")}
+/* ---------- render ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function showVal(v){if(/^https?:\/\//.test(v)){try{return esc(new URL(v.split(" ")[0]).hostname)}catch(e){}}return esc(v)}
+function fmt(n){return n.replace(/^\+20/,"0")}
+function render(){
+ const p=P();const tot=p.contacts.length,done=p.contacts.filter(c=>c.st).length;
+ const sel=$("#prof");sel.innerHTML=Object.entries(S.profiles).map(([k,v])=>`<option value="${k}" ${k===S.cur?"selected":""}>${esc(v.name)}</option>`).join("");
+ $("#cnt").textContent=tot?`${Math.min(p.idx+1,tot)} من ${tot} · تم ${done}`:"مفيش أرقام لسه";
+ $("#pb").style.width=tot?done/tot*100+"%":"0";
+ $("#warn").innerHTML=canStore?"":'<div class="warn">الحفظ مش شغال في الصفحة دي، فمكانك هيضيع لو قفلتها. نزّل الملف وافتحه بكروم.</div>';
+ const v1=$("#v1");
+ if(!tot){v1.innerHTML='<div class="card"><h3>ابدأ</h3><p>ارفع شيت من «الإعدادات» أو الصق أرقام، وأكتب رسالتك هناك.</p><button class="big" onclick="tab(3)">فتح الإعدادات</button></div>'}
+ else if(p.idx>=tot){v1.innerHTML='<div class="card"><h3>خلصت كل الأرقام ✅</h3><p>ارفع شيت جديد من «الإعدادات».</p></div>'}
+ else{const c=p.contacts[p.idx];const [a,...rest]=c.phones;
+  v1.innerHTML=`<div class="card">${c.cat?`<span class="chip">${esc(c.cat)}</span>`:""}<div class="name">${esc(c.name||"بدون اسم")}</div>
+  ${c.lines.map(l=>`<div class="ln">${l[0]?esc(l[0])+": ":""}${showVal(l[1])}</div>`).join("")}
+  <div class="ph">${fmt(a)}</div>
+  <a id="go" class="big" style="text-align:center;text-decoration:none" href="${waLink(a,c.name)}">افتح واتساب</a>
+  ${rest.map(x=>`<div class="ex"><span>${fmt(x)}</span><a style="text-decoration:none;color:#053b1a;padding:10px 14px;border-radius:10px;background:#25d366;font-weight:700" href="${waLink(x,c.name)}">واتساب</a></div>`).join("")}
+  </div>
+  <div class="row"><button class="b2" id="done">تم</button><button class="b3" id="skip">تخطي</button></div>
+  <div class="row" style="margin-top:8px"><button class="sm" id="prev" style="flex:1">السابق</button></div>`;
+  $("#done").onclick=()=>mark("done");$("#skip").onclick=()=>mark("skip");$("#prev").onclick=prev}
+ $("#v2").innerHTML=`<div class="card">`+(tot?p.contacts.map((c,i)=>`<div class="li ${i===p.idx?"cur":""}" data-i="${i}"><span>${esc(c.name||fmt(c.phones[0]))}</span><span class="${c.st==="done"?"st-done":c.st==="skip"?"st-skip":"muted"}">${c.st==="done"?"تم":c.st==="skip"?"تخطي":""}</span></div>`).join(""):"فاضية")+`</div>`;
+ document.querySelectorAll(".li").forEach(e=>e.onclick=()=>{p.idx=+e.dataset.i;save();render();tab(1)});
+ $("#msg").value=p.msg;$("#pname").value=p.name}
+function mark(s){const p=P();p.contacts[p.idx].st=s;firstPending();const j=p.contacts.findIndex((c,i)=>i>p.idx-0&&!c.st);save();render();scrollTo(0,0)}
+function prev(){const p=P();let i=Math.min(p.idx,p.contacts.length)-1;if(i<0)return;p.contacts[i].st="";p.idx=i;save();render()}
+function tab(n){[1,2,3].forEach(i=>{$("#v"+i).hidden=i!==n;$("#t"+i).className=i===n?"on":""})}
+$("#t1").onclick=()=>tab(1);$("#t2").onclick=()=>tab(2);$("#t3").onclick=()=>tab(3);
+$("#prof").onchange=e=>{S.cur=e.target.value;save();render()};
+$("#addP").onclick=()=>{const n=prompt?prompt("اسم المستخدم الجديد"):null;const name=(n||"").trim()||("مستخدم "+(Object.keys(S.profiles).length+1));const id="p"+Date.now();S.profiles[id]=newProf(name);S.cur=id;save();render();tab(3)};
+$("#saveMsg").onclick=()=>{P().msg=$("#msg").value;save();render();$("#saveMsg").textContent="اتحفظت ✓";setTimeout(()=>$("#saveMsg").textContent="حفظ الرسالة",1500)};
+$("#defMsg").onclick=()=>{$("#msg").value=DEF_MSG};
+$("#ren").onclick=()=>{P().name=$("#pname").value.trim()||P().name;save();render()};
+let armed=null;function confirm2(btn,fn,label){if(armed===btn){armed=null;fn();return}armed=btn;const o=btn.textContent;btn.textContent="اضغط تاني للتأكيد";setTimeout(()=>{if(armed===btn){armed=null;btn.textContent=o}},3000)}
+$("#delp").onclick=function(){confirm2(this,()=>{if(Object.keys(S.profiles).length<2){S.profiles[S.cur]=newProf(P().name)}else{delete S.profiles[S.cur];S.cur=Object.keys(S.profiles)[0]}save();render();$("#delp").textContent="مسح المستخدم"})};
+$("#clr").onclick=function(){confirm2(this,()=>{P().contacts=[];P().idx=0;save();render();$("#clr").textContent="مسح كل الأرقام"})};
+$("#rst").onclick=function(){confirm2(this,()=>{P().contacts.forEach(c=>c.st="");P().idx=0;save();render();$("#rst").textContent="رجوع لأول عميل"})};
+$("#file").onchange=async e=>{const out=[];
+ for(const f of e.target.files){try{let sheets;if(/\.xlsx$/i.test(f.name))sheets=await readXlsx(await f.arrayBuffer());else sheets=[parseCSV(await f.text())];
+  let ad_=0,du=0,ll=0;for(const rows of sheets){const r=rowsToContacts(rows);const x=addContacts(r);ad_+=x.added;du+=x.dup;ll+=r.landline}
+  out.push(`${f.name}: اتضاف ${ad_} رقم${du?`، مكرر ${du}`:""}${ll?`، أرضي اتشال ${ll}`:""}`)}
+ catch(err){out.push(f.name+": مقدرتش أقرأ الملف (لازم xlsx أو CSV)")}}
+ $("#fres").innerHTML=out.map(esc).join("<br>");e.target.value="";render()};
+$("#pasteb").onclick=()=>{const t=$("#paste").value;const rows=t.split(/\n+/).map(l=>[l]);const r=rowsToContacts(rows.map(x=>{const ps=phonesIn(x[0]);const nm=x[0].replace(/[\d+\s\-.()]+/g," ").trim();return [nm,x[0]]}));
+ // pasted lines: no header; name = text part
+ const x=addContacts(r);$("#fres").textContent=`اتضاف ${x.added} رقم${x.dup?`، مكرر ${x.dup}`:""}`;$("#paste").value="";render()};
+$("#tplb").onclick=()=>{const csv="\uFEFFالاسم,الفئة,العنوان,التليفون\nمثال شركة,مصنع,الجيزة,01012345678\n";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="نموذج-شيت.csv";a.click()};
+init();firstPending();render();tab(1);
+window.__t={phonesIn,rowsToContacts,readXlsx,waLink,S:()=>S};
+</script></body></html>
